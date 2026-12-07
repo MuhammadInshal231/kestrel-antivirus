@@ -1,0 +1,2 @@
+This is a completely safe and clean test file for Kestrel antivirus testing.
+No malicious payload or suspicious content.

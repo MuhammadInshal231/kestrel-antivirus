@@ -1,0 +1,140 @@
+/* Kestrel Antivirus - Dark Variant QSS */
+
+QWidget {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    color: #E6EDF3;
+}
+
+QMainWindow, QDialog, QMessageBox {
+    background-color: #0D1117;
+}
+
+QLabel {
+    background-color: transparent;
+}
+
+#sidebar {
+    background-color: #090C10;
+    border-right: 1px solid #21262D;
+    min-width: 220px;
+    max-width: 240px;
+}
+
+#sidebarHeader {
+    background-color: #161B22;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid #30363D;
+}
+
+#appLogoTitle {
+    color: #E6EDF3;
+    background-color: transparent;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QPushButton.nav-btn {
+    background-color: transparent;
+    color: #8B949E;
+    text-align: left;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+QPushButton.nav-btn:hover {
+    background-color: #161B22;
+    color: #E6EDF3;
+}
+
+QPushButton.nav-btn:checked, QPushButton.nav-btn.active {
+    background-color: #1E3A8A;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+#mainArea {
+    background-color: #0D1117;
+    padding: 20px;
+}
+
+QFrame.card {
+    background-color: #161B22;
+    border-radius: 12px;
+    border: 1px solid #30363D;
+    padding: 18px;
+}
+
+QPushButton {
+    background-color: #21262D;
+    color: #E6EDF3;
+    border: 1px solid #30363D;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 500;
+}
+
+QPushButton:hover {
+    background-color: #30363D;
+}
+
+QPushButton:disabled {
+    background-color: #161B22;
+    color: #6B7280;
+    border-color: #21262D;
+}
+
+QPushButton.btn-primary {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+QPushButton.btn-primary:hover { background-color: #1D4ED8; }
+QPushButton.btn-primary:disabled { background-color: #1F2937; color: #6B7280; }
+
+QTableWidget, QTextEdit, QPlainTextEdit, QLineEdit, QComboBox {
+    background-color: #0D1117;
+    color: #E6EDF3;
+    border: 1px solid #30363D;
+    border-radius: 6px;
+    padding: 7px 10px;
+}
+
+QProgressBar {
+    background-color: #21262D;
+    border: none;
+    border-radius: 6px;
+    text-align: center;
+    color: #E6EDF3;
+    font-weight: 600;
+    min-height: 18px;
+    max-height: 18px;
+}
+
+QProgressBar::chunk {
+    background-color: #2563EB;
+    border-radius: 6px;
+}
+
+QHeaderView::section {
+    background-color: #161B22;
+    color: #8B949E;
+    border: none;
+    border-bottom: 1px solid #30363D;
+    padding: 8px;
+    font-weight: 600;
+}
+
+QLabel.status-safe { background-color: #14532D; color: #86EFAC; font-weight: bold; padding: 5px 12px; border-radius: 6px; }
+QLabel.status-check { background-color: #78350F; color: #FDE68A; font-weight: bold; padding: 5px 12px; border-radius: 6px; }
+QLabel.status-checkmate { background-color: #7F1D1D; color: #FCA5A5; font-weight: bold; padding: 5px 12px; border-radius: 6px; }
+QLabel.status-offline { background-color: #1F2937; color: #9CA3AF; font-weight: bold; padding: 5px 12px; border-radius: 6px; }

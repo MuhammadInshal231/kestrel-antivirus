@@ -1,0 +1,10 @@
+[Unit]
+Description=Kestrel Scheduled Quick Scan Timer
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

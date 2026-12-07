@@ -1,0 +1,598 @@
+#!/usr/bin/env python3
+"""Unified CLI entry point for Kestrel Linux Endpoint Antivirus."""
+
+import argparse
+import hashlib
+import html
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+from pathlib import Path
+
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+from gui.ipc_client import KestrelIpcClient, IpcError
+
+VERSION = "1.0.0"
+
+
+def find_bin(name: str) -> str:
+    for p in [
+        os.path.join(PROJECT_ROOT, "engine", name),
+        f"/usr/lib/kestrel/{name}",
+        f"/usr/bin/{name}",
+    ]:
+        if os.path.exists(p) and os.access(p, os.X_OK):
+            return p
+    return name
+
+
+def sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def out_json_or_text(data, as_json: bool):
+    if as_json:
+        print(json.dumps(data, indent=2))
+    else:
+        if isinstance(data, (dict, list)):
+            print(json.dumps(data, indent=2))
+        else:
+            print(data)
+
+
+def cmd_coverage(args) -> int:
+    bin_path = find_bin("kestrel-scan")
+    cmd = [bin_path, "--coverage"]
+    if args.json:
+        cmd.append("--json")
+    cmd.append(args.path)
+    p = subprocess.run(cmd)
+    return p.returncode
+
+
+def cmd_config(args) -> int:
+    if args.caction == "get":
+        try:
+            client = KestrelIpcClient()
+            res = client.call("config_get")
+        except Exception:
+            res = {
+                "exclusions": ["__pycache__/*.pyc (valid bytecode magic only)"],
+                "note": "Engine offline; showing static default policy",
+            }
+        out_json_or_text(res, args.json)
+        return 0
+    return 1
+
+
+def cmd_selftest(args) -> int:
+    gen = os.path.join(PROJECT_ROOT, "tests", "gen_testkit.py")
+    with tempfile.TemporaryDirectory(prefix="kestrel_selftest_") as td:
+        subprocess.run([sys.executable, gen, td], check=True)
+        manifest = json.load(open(os.path.join(td, "manifest.json"), "r", encoding="utf-8"))
+        scan_bin = find_bin("kestrel-scan")
+        db_path = os.path.join(PROJECT_ROOT, "rules", "signatures.db")
+        rules_dir = os.path.join(PROJECT_ROOT, "rules", "yara")
+        failures = []
+        rows = []
+        for item in manifest.get("samples", []):
+            fpath = os.path.join(td, item["file"])
+            res = subprocess.run([scan_bin, "--db", db_path, "--rules-dir", rules_dir, "--json", fpath], capture_output=True, text=True)
+            data = json.loads(res.stdout) if res.stdout.strip() else {}
+            dets = data.get("detections", [])
+            actual = dets[0]["verdict"] if dets else "CLEAN"
+            exp = item["expected_verdict"]
+            ok = (actual == exp) or (exp == "FLAGGED" and actual in ("SUSPICIOUS", "MALICIOUS", "LOW_RISK (findings)"))
+            rows.append({"file": item["file"], "expected": exp, "actual": actual, "ok": ok})
+            if not ok:
+                failures.append(rows[-1])
+        if args.json:
+            print(json.dumps({"total": len(rows), "passed": len(rows) - len(failures), "failed": len(failures), "results": rows}, indent=2))
+        else:
+            for r in rows:
+                print(f"{'PASS' if r['ok'] else 'FAIL'} | {r['file']:<36} | expected={r['expected']} | actual={r['actual']}")
+        return 0 if not failures else 1
+
+
+def cmd_rules(args) -> int:
+    import re
+    rules_dir = os.path.join(PROJECT_ROOT, "rules", "yara")
+    if args.raction == "stats":
+        stats = []
+        for fn in sorted(os.listdir(rules_dir)):
+            if not fn.endswith((".yar", ".yara")):
+                continue
+            txt = open(os.path.join(rules_dir, fn), "r", encoding="utf-8").read()
+            for blk in re.split(r"(?=^\s*rule\s+)", txt, flags=re.MULTILINE):
+                m = re.match(r"^\s*rule\s+([A-Za-z0-9_]+)", blk)
+                if m:
+                    sh = re.search(r'^\s*(shadow|kestrel_mode)\s*=\s*"?(true|false|shadow|active)"?', blk, flags=re.MULTILINE)
+                    mode = sh.group(2) if sh else "active"
+                    stats.append({"file": fn, "rule": m.group(1), "mode": mode})
+        out_json_or_text(stats, args.json)
+        return 0
+    if args.raction == "promote":
+        target = args.rule
+        for fn in sorted(os.listdir(rules_dir)):
+            if not fn.endswith((".yar", ".yara")):
+                continue
+            fp = os.path.join(rules_dir, fn)
+            txt = open(fp, "r", encoding="utf-8").read()
+            if target in txt:
+                new_txt = txt.replace('kestrel_mode = "shadow"', 'kestrel_mode = "active"').replace("shadow = true", "shadow = false")
+                if new_txt != txt:
+                    open(fp, "w", encoding="utf-8").write(new_txt)
+                out_json_or_text({"promoted": target, "file": fn}, args.json)
+                return 0
+        print(f"Rule not found: {target}", file=sys.stderr)
+        return 1
+    return 1
+
+
+def cmd_scan(args) -> int:
+    bin_path = find_bin("kestrel-scan")
+    cmd = [bin_path]
+    if args.json:
+        cmd.append("--json")
+    if args.detailed:
+        cmd.append("--detailed")
+    if args.algo:
+        cmd.extend(["--algo", args.algo])
+    cmd.append(args.path)
+    p = subprocess.run(cmd)
+    return p.returncode
+
+
+def cmd_status(args) -> int:
+    client = KestrelIpcClient()
+    res = client.call("status")
+    out_json_or_text(res, args.json)
+    return 0
+
+
+def cmd_quarantine(args) -> int:
+    client = KestrelIpcClient()
+    if args.qaction == "list":
+        out_json_or_text(client.call("quarantine_list"), args.json)
+    elif args.qaction == "inspect":
+        out_json_or_text(client.call("quarantine_inspect", {"qid": args.qid}), args.json)
+    elif args.qaction == "restore":
+        out_json_or_text(client.call("quarantine_restore", {"qid": args.qid, "dest": args.dest}), args.json)
+    elif args.qaction == "delete":
+        out_json_or_text(client.call("quarantine_delete", {"qid": args.qid}), args.json)
+    return 0
+
+
+def cmd_behavior(args) -> int:
+    client = KestrelIpcClient()
+    if args.baction == "status":
+        out_json_or_text(client.call("behavior_status"), args.json)
+    elif args.baction == "alerts":
+        params = {"category": args.category} if args.category else None
+        out_json_or_text(client.call("behavior_alerts", params), args.json)
+    elif args.baction == "canary":
+        method = "canary_remove" if args.remove else "canary_deploy"
+        out_json_or_text(client.call(method, {"directory": args.directory}), args.json)
+    elif args.baction == "mode":
+        out_json_or_text(client.call("behavior_mode_set", {"mode": args.mode}), args.json)
+    return 0
+
+
+def cmd_protection(args) -> int:
+    client = KestrelIpcClient()
+    val = "true" if args.state == "on" else "false"
+    res = client.call("config_set", {"key": "protection_active", "value": val})
+    out_json_or_text(res, args.json)
+    return 0
+
+
+def cmd_allowlist(args) -> int:
+    client = KestrelIpcClient()
+    res = client.call("config_set", {"key": "allowlist_add", "value": args.sha256})
+    out_json_or_text(res, args.json)
+    return 0
+
+
+def cmd_logs(args) -> int:
+    if args.laction == "verify":
+        vbin = find_bin("kestrel-verify-log")
+        log_path = args.log_path or ("/var/log/kestrel/events.log" if os.path.exists("/var/log/kestrel/events.log") else "/tmp/kestrel_events.log")
+        p = subprocess.run([vbin, log_path], capture_output=True, text=True)
+        if args.json:
+            print(json.dumps({"verified": p.returncode == 0, "log_path": log_path, "output": p.stdout.strip()}))
+        else:
+            print(p.stdout.strip() or p.stderr.strip())
+        return 0 if p.returncode == 0 else 1
+    elif args.laction == "ack":
+        client = KestrelIpcClient()
+        res = client.call("log_integrity_ack")
+        out_json_or_text(res, args.json)
+        return 0
+    return 1
+
+
+def create_update_bundle(bundle_path: str, priv_key: str, version: int, yara_dir: str, db_path: str) -> None:
+    sign_bin = find_bin("kestrel-sign")
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp) / "bundle"
+        (stage / "yara").mkdir(parents=True)
+        files_map = {}
+
+        if os.path.isdir(yara_dir):
+            for fn in sorted(os.listdir(yara_dir)):
+                if fn.endswith((".yar", ".yara")):
+                    src = os.path.join(yara_dir, fn)
+                    dst = stage / "yara" / fn
+                    shutil.copy2(src, dst)
+                    files_map[f"yara/{fn}"] = sha256_file(str(dst))
+
+        if os.path.isfile(db_path):
+            dst_db = stage / "signatures.db"
+            shutil.copy2(db_path, dst_db)
+            files_map["signatures.db"] = sha256_file(str(dst_db))
+
+        manifest = {"version": int(version), "created_at": int(time.time()), "files": files_map}
+        manifest_path = stage / "manifest.json"
+        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+        sig_path = stage / "manifest.json.sig"
+        p = subprocess.run([sign_bin, "sign", str(manifest_path), priv_key, str(sig_path)], capture_output=True, text=True)
+        if p.returncode != 0:
+            raise RuntimeError(f"kestrel-sign failed: {p.stderr or p.stdout}")
+
+        with tarfile.open(bundle_path, "w:gz") as tf:
+            for root, _, fns in os.walk(stage):
+                for fn in sorted(fns):
+                    full = os.path.join(root, fn)
+                    arc = os.path.relpath(full, stage)
+                    tf.add(full, arcname=arc)
+
+
+def import_update_bundle(bundle_path: str, pub_key: str, state_dir: str) -> dict:
+    sign_bin = find_bin("kestrel-sign")
+    state_p = Path(state_dir)
+    active_dir = state_p / "active"
+    backup_dir = state_p / "previous"
+    ver_file = state_p / "version.txt"
+    state_p.mkdir(parents=True, exist_ok=True)
+
+    current_ver = int(ver_file.read_text().strip()) if ver_file.exists() else 0
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ext = Path(tmp) / "extracted"
+        ext.mkdir()
+        with tarfile.open(bundle_path, "r:gz") as tf:
+            for member in tf.getmembers():
+                # Guard against path traversal
+                if member.name.startswith("/") or ".." in member.name.split("/"):
+                    raise ValueError(f"Unsafe path in bundle: {member.name}")
+            tf.extractall(ext)
+
+        manifest_path = ext / "manifest.json"
+        sig_path = ext / "manifest.json.sig"
+        if not manifest_path.exists() or not sig_path.exists():
+            raise ValueError("Bundle missing manifest.json or manifest.json.sig")
+
+        # 1. Verify Ed25519 signature BEFORE trusting manifest contents
+        p = subprocess.run([sign_bin, "verify", str(manifest_path), pub_key, str(sig_path)], capture_output=True, text=True)
+        if p.returncode != 0:
+            raise ValueError("Ed25519 signature verification FAILED")
+
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        new_ver = int(manifest.get("version", 0))
+        if new_ver <= current_ver:
+            raise ValueError(f"Anti-rollback rejected version {new_ver} <= current {current_ver}")
+
+        # 2. Verify SHA-256 of every file listed in manifest
+        files_map = manifest.get("files", {})
+        if not files_map:
+            raise ValueError("Manifest contains no files")
+        for rel, expected_sha in files_map.items():
+            fpath = ext / rel
+            if not fpath.exists():
+                raise ValueError(f"Missing file in bundle: {rel}")
+            actual_sha = sha256_file(str(fpath))
+            if actual_sha != expected_sha:
+                raise ValueError(f"SHA-256 mismatch for {rel}")
+
+        # 3. Atomic swap with backup for rollback
+        staging = state_p / f"staging_{os.getpid()}"
+        if staging.exists():
+            shutil.rmtree(staging)
+        shutil.copytree(ext, staging)
+
+        if backup_dir.exists():
+            shutil.rmtree(backup_dir)
+        if active_dir.exists():
+            os.rename(active_dir, backup_dir)
+        os.rename(staging, active_dir)
+        ver_file.write_text(str(new_ver), encoding="utf-8")
+
+        return {"status": "imported", "previous_version": current_ver, "new_version": new_ver, "files": len(files_map)}
+
+
+def rollback_update(state_dir: str) -> dict:
+    state_p = Path(state_dir)
+    active_dir = state_p / "active"
+    backup_dir = state_p / "previous"
+    ver_file = state_p / "version.txt"
+    if not backup_dir.exists():
+        raise ValueError("No previous rule set available for rollback")
+
+    tmp_swap = state_p / f"swap_{os.getpid()}"
+    if active_dir.exists():
+        os.rename(active_dir, tmp_swap)
+    os.rename(backup_dir, active_dir)
+    if tmp_swap.exists():
+        shutil.rmtree(tmp_swap)
+
+    prev_manifest = active_dir / "manifest.json"
+    restored_ver = 0
+    if prev_manifest.exists():
+        restored_ver = int(json.loads(prev_manifest.read_text()).get("version", 0))
+    ver_file.write_text(str(restored_ver), encoding="utf-8")
+    return {"status": "rolled_back", "active_version": restored_ver}
+
+
+def cmd_update(args) -> int:
+    state_dir = args.state_dir or ("/var/lib/kestrel/updates" if os.geteuid() == 0 else "/tmp/kestrel_updates")
+    pub_key = args.pubkey or "/etc/kestrel/update_pubkey.pem"
+    try:
+        if args.uaction == "import":
+            res = import_update_bundle(args.bundle, pub_key, state_dir)
+            out_json_or_text(res, args.json)
+            return 0
+        elif args.uaction == "rollback":
+            res = rollback_update(state_dir)
+            out_json_or_text(res, args.json)
+            return 0
+        elif args.uaction == "create":
+            create_update_bundle(args.bundle, args.privkey, args.version, args.yara_dir, args.db_path)
+            out_json_or_text({"status": "created", "bundle": args.bundle, "version": args.version}, args.json)
+            return 0
+    except Exception as exc:
+        if args.json:
+            print(json.dumps({"error": str(exc)}))
+        else:
+            print(f"Update error: {exc}", file=sys.stderr)
+        return 1
+    return 1
+
+
+def generate_html_report(report_data: dict) -> str:
+    """Generate a self-contained HTML report with all untrusted strings escaped and zero external resources."""
+    rows_html = []
+    for item in report_data.get("quarantine", []):
+        rows_html.append(
+            "<tr>"
+            f"<td>{html.escape(str(item.get('id', '')))}</td>"
+            f"<td>{html.escape(str(item.get('original_path', '')))}</td>"
+            f"<td>{html.escape(str(item.get('threat', '')))}</td>"
+            f"<td><code>{html.escape(str(item.get('sha256', '')))}</code></td>"
+            "</tr>"
+        )
+    alerts_html = []
+    for al in report_data.get("alerts", []):
+        alerts_html.append(
+            "<tr>"
+            f"<td>{html.escape(str(al.get('category', '')))}</td>"
+            f"<td>{html.escape(str(al.get('verdict', '')))}</td>"
+            f"<td>{html.escape(str(al.get('score', '')))}</td>"
+            f"<td>{html.escape(str(al.get('exe', '')))}</td>"
+            f"<td>{html.escape(str(al.get('action', '')))}</td>"
+            "</tr>"
+        )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kestrel Security Report</title>
+<style>
+body {{ font-family: sans-serif; background: #F1F5F9; color: #0D1117; margin: 32px; }}
+h1 {{ color: #1E3A8A; }}
+table {{ border-collapse: collapse; width: 100%; background: #FFFFFF; margin-bottom: 24px; }}
+th, td {{ border: 1px solid #CBD5E1; padding: 8px 12px; text-align: left; }}
+th {{ background: #0D1117; color: #E6EDF3; }}
+</style>
+</head>
+<body>
+<h1>Kestrel Endpoint Antivirus — Security Report</h1>
+<p>Generated: {html.escape(str(report_data.get("generated_at", "")))}</p>
+<h2>Quarantined Threats ({len(rows_html)})</h2>
+<table><tr><th>ID</th><th>Original Path</th><th>Threat</th><th>SHA-256</th></tr>
+{"".join(rows_html) if rows_html else "<tr><td colspan='4'>None</td></tr>"}
+</table>
+<h2>Behavior Alerts ({len(alerts_html)})</h2>
+<table><tr><th>Category</th><th>Verdict</th><th>Score</th><th>Executable</th><th>Action</th></tr>
+{"".join(alerts_html) if alerts_html else "<tr><td colspan='5'>None</td></tr>"}
+</table>
+</body>
+</html>
+"""
+
+
+def cmd_report(args) -> int:
+    data = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "quarantine": [], "alerts": []}
+    try:
+        client = KestrelIpcClient()
+        data["quarantine"] = client.call("quarantine_list") or []
+        data["alerts"] = client.call("behavior_alerts") or []
+    except Exception:
+        pass
+
+    if args.format == "html":
+        content = generate_html_report(data)
+    else:
+        content = json.dumps(data, indent=2)
+
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as f:
+            f.write(content)
+        print(f"Report written to {args.output}")
+    else:
+        print(content)
+    return 0
+
+
+def cmd_doctor(args) -> int:
+    checks = []
+
+    def add(name: str, status: str, detail: str, hint: str = ""):
+        checks.append({"check": name, "status": status, "detail": detail, "fix_hint": hint})
+
+    # 1. Engine & socket
+    try:
+        client = KestrelIpcClient()
+        st = client.call("status") or {}
+        add("engine_running", "PASS", f"Connected (uptime {st.get('uptime_seconds', 0):.1f}s)")
+    except Exception as exc:
+        add("engine_running", "FAIL", str(exc), "Run: sudo systemctl start kestrel.service")
+
+    # 2. Kernel & fanotify
+    add("kernel_version", "PASS", os.uname().release)
+    has_fanotify = os.path.exists("/proc/sys/fs/fanotify")
+    add("fanotify_support", "PASS" if has_fanotify else "WARN", "Kernel fanotify sysctl present" if has_fanotify else "fanotify sysctl not exposed", "inotify fallback active")
+
+    # 3. Binaries
+    for b in ["kestrel-engine", "kestrel-scan", "kestrel-scanworker", "kestrel-procguard", "kestrel-netguard", "kestrel-sign", "kestrel-verify-log"]:
+        bp = find_bin(b)
+        exists = os.path.exists(bp)
+        add(f"binary_{b}", "PASS" if exists else "FAIL", bp if exists else "Not found", "Build engine or install kestrel .deb")
+
+    # 4. Vault permissions
+    vault_dir = "/var/lib/kestrel/quarantine" if os.path.exists("/var/lib/kestrel/quarantine") else "/tmp/kestrel_test_vault"
+    if os.path.exists(vault_dir):
+        mode = oct(os.stat(vault_dir).st_mode & 0o777)
+        add("vault_permissions", "PASS" if mode == "0o700" else "WARN", f"{vault_dir} mode={mode}", f"chmod 700 {vault_dir}")
+    else:
+        add("vault_permissions", "WARN", f"{vault_dir} not initialized yet", "Starts on first daemon run")
+
+    # 5. AppArmor
+    aa_path = "/sys/kernel/security/apparmor/profiles"
+    if os.path.exists(aa_path):
+        add("apparmor", "PASS", "AppArmor kernel interface active")
+    else:
+        add("apparmor", "WARN", "AppArmor profiles not readable/loaded", "Enable AppArmor profile in /etc/apparmor.d/")
+
+    if args.json:
+        print(json.dumps(checks, indent=2))
+    else:
+        for c in checks:
+            hint = f" | Hint: {c['fix_hint']}" if c["fix_hint"] else ""
+            print(f"[{c['status']}] {c['check']}: {c['detail']}{hint}")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="kestrel", description="Kestrel Linux Endpoint Antivirus CLI")
+    parser.add_argument("--json", action="store_true", help="Machine-readable JSON output")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_scan = sub.add_parser("scan", help="Scan a file or directory")
+    p_scan.add_argument("path")
+    p_scan.add_argument("--algo", default="all")
+    p_scan.add_argument("--detailed", action="store_true")
+
+    sub.add_parser("status", help="Query engine status")
+
+    p_q = sub.add_parser("quarantine", help="Manage quarantine vault")
+    q_sub = p_q.add_subparsers(dest="qaction", required=True)
+    q_sub.add_parser("list")
+    qi = q_sub.add_parser("inspect"); qi.add_argument("qid")
+    qr = q_sub.add_parser("restore"); qr.add_argument("qid"); qr.add_argument("dest")
+    qd = q_sub.add_parser("delete"); qd.add_argument("qid")
+
+    p_b = sub.add_parser("behavior", help="Behavior monitoring controls")
+    b_sub = p_b.add_subparsers(dest="baction", required=True)
+    b_sub.add_parser("status")
+    ba = b_sub.add_parser("alerts"); ba.add_argument("--category", default="")
+    bc = b_sub.add_parser("canary"); bc.add_argument("directory"); bc.add_argument("--remove", action="store_true")
+    bm = b_sub.add_parser("mode"); bm.add_argument("mode", choices=["Interactive", "Paranoid"])
+
+    p_prot = sub.add_parser("protection", help="Enable/disable real-time protection")
+    p_prot.add_argument("state", choices=["on", "off"])
+
+    p_allow = sub.add_parser("allowlist", help="Add SHA-256 to allowlist")
+    p_allow.add_argument("sha256")
+
+    p_logs = sub.add_parser("logs", help="Audit log operations")
+    l_sub = p_logs.add_subparsers(dest="laction", required=True)
+    lv = l_sub.add_parser("verify"); lv.add_argument("log_path", nargs="?", default="")
+    l_sub.add_parser("ack")
+
+    p_upd = sub.add_parser("update", help="Signed offline rule updates")
+    u_sub = p_upd.add_subparsers(dest="uaction", required=True)
+    ui = u_sub.add_parser("import"); ui.add_argument("bundle"); ui.add_argument("--pubkey", default=""); ui.add_argument("--state-dir", default="")
+    ur = u_sub.add_parser("rollback"); ur.add_argument("--pubkey", default=""); ur.add_argument("--state-dir", default="")
+    uc = u_sub.add_parser("create"); uc.add_argument("bundle"); uc.add_argument("privkey"); uc.add_argument("version", type=int); uc.add_argument("yara_dir"); uc.add_argument("db_path"); uc.add_argument("--pubkey", default=""); uc.add_argument("--state-dir", default="")
+
+    p_rep = sub.add_parser("report", help="Export JSON or self-contained HTML report")
+    p_rep.add_argument("--format", choices=["json", "html"], default="json")
+    p_rep.add_argument("-o", "--output", default="")
+
+    p_cov = sub.add_parser("coverage", help="Audit file type coverage and scan outcomes")
+    p_cov.add_argument("path")
+
+    p_cfg = sub.add_parser("config", help="Inspect active configuration")
+    c_sub = p_cfg.add_subparsers(dest="caction", required=True)
+    c_sub.add_parser("get")
+
+    sub.add_parser("selftest", help="Run synthetic inert testkit end-to-end")
+
+    p_rules = sub.add_parser("rules", help="Inspect and promote YARA rules")
+    r_sub = p_rules.add_subparsers(dest="raction", required=True)
+    r_sub.add_parser("stats")
+    rp = r_sub.add_parser("promote"); rp.add_argument("rule")
+
+    sub.add_parser("doctor", help="Run system health & hardening diagnostics")
+    sub.add_parser("version", help="Print Kestrel version")
+
+    args = parser.parse_args()
+    if args.command == "version":
+        out_json_or_text({"name": "kestrel", "version": VERSION}, args.json)
+        return 0
+    if args.command == "scan":
+        return cmd_scan(args)
+    if args.command == "status":
+        return cmd_status(args)
+    if args.command == "quarantine":
+        return cmd_quarantine(args)
+    if args.command == "behavior":
+        return cmd_behavior(args)
+    if args.command == "protection":
+        return cmd_protection(args)
+    if args.command == "allowlist":
+        return cmd_allowlist(args)
+    if args.command == "logs":
+        return cmd_logs(args)
+    if args.command == "update":
+        return cmd_update(args)
+    if args.command == "report":
+        return cmd_report(args)
+    if args.command == "coverage":
+        return cmd_coverage(args)
+    if args.command == "config":
+        return cmd_config(args)
+    if args.command == "selftest":
+        return cmd_selftest(args)
+    if args.command == "rules":
+        return cmd_rules(args)
+    if args.command == "doctor":
+        return cmd_doctor(args)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

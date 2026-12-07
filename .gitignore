@@ -1,0 +1,29 @@
+# Build artifacts & compiled binaries
+*.o
+*.a
+*.so
+engine/kestrel-engine
+engine/kestrel-scan
+engine/kestrel-scanworker
+engine/kestrel-netguard
+engine/kestrel-procguard
+engine/kestrel-sign
+engine/kestrel-verify-log
+engine/test-suite
+engine/fuzz_*
+engine/crash-*
+
+# Packaging outputs & staging
+packaging/deb/kestrel_1.0.0_amd64/
+packaging/deb/*.deb
+
+# Python & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Local runtime / logs / reports
+*.log
+report.html
+.cache/

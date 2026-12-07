@@ -1,0 +1,60 @@
+[Unit]
+Description=Kestrel Endpoint Antivirus Service
+Documentation=file:///usr/share/doc/kestrel/architecture.md
+After=network.target
+StartLimitIntervalSec=60s
+StartLimitBurst=3
+
+[Service]
+Type=notify
+ExecStart=/usr/lib/kestrel/kestrel-engine
+Restart=on-failure
+RestartSec=5s
+WatchdogSec=30s
+
+# Process Execution & User Identity
+User=root
+Group=kestrel
+UMask=0027
+
+# Capability Bounding Set (Minimal and Justified):
+# - CAP_DAC_READ_SEARCH: Required to traverse file trees and scan files across protected user home dirs.
+# - CAP_SYS_ADMIN: Required at startup to initialize fanotify marks (FAN_MARK_ADD); immediately dropped.
+# - CAP_LINUX_IMMUTABLE: Required to apply the immutable bit (FS_IMMUTABLE_FL) to quarantine vault files.
+# - CAP_FOWNER: Required to safely isolate and quarantine files owned by non-root users.
+# - CAP_CHOWN: Required to set ownership of socket and logs to root:kestrel.
+# NOTE: CAP_NET_ADMIN is strictly isolated in kestrel-netguard; CAP_KILL is strictly isolated in kestrel-procguard.
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH CAP_SYS_ADMIN CAP_LINUX_IMMUTABLE CAP_FOWNER CAP_CHOWN
+AmbientCapabilities=
+NoNewPrivileges=yes
+
+# Resource Limits
+MemoryMax=512M
+CPUQuota=150%
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+
+# Filesystem Sandboxing
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+
+# Network & Socket Isolation (No outbound network; engine uses Unix sockets only)
+RestrictAddressFamilies=AF_UNIX
+PrivateNetwork=no
+
+# System Call Hardening
+SystemCallFilter=@system-service
+SystemCallFilter=~@mount @reboot @swap @obsolete
+MemoryDenyWriteExecute=yes
+
+# Explicit Read/Write Paths
+ReadWritePaths=/var/log/kestrel /var/lib/kestrel /run/kestrel /var/tmp
+ReadOnlyPaths=/etc/kestrel /usr/lib/kestrel
+
+[Install]
+WantedBy=multi-user.target

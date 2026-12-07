@@ -1,0 +1,9 @@
+[Unit]
+Description=Kestrel Scheduled Quick Scan
+After=kestrel.service
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/bin/kestrel-scan --save /tmp /var/tmp

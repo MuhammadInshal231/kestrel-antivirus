@@ -1,0 +1,51 @@
+.TH KESTREL 1 "November 2026" "Kestrel 1.0.0" "User Commands"
+.SH NAME
+kestrel \- unified CLI for Kestrel Linux Endpoint Antivirus
+.SH SYNOPSIS
+.B kestrel
+[\fB\-\-json\fR]
+\fICOMMAND\fR [\fIARGS\fR...]
+.SH DESCRIPTION
+.B kestrel
+is the unified command-line interface for scanning files, inspecting the encrypted quarantine vault, managing behavioral ransomware protection, verifying tamper-evident audit logs, importing signed offline updates, exporting reports, and running system diagnostics.
+.SH COMMANDS
+.TP
+.B scan \fI<path>\fR
+Scan a file or directory using the Kestrel multi-engine scanner.
+.TP
+.B status
+Show daemon health, watcher mode, queue depth, and alert counters.
+.TP
+.B quarantine {list|inspect|restore|delete}
+Manage quarantined files inside the AES-256-GCM vault.
+.TP
+.B behavior {status|alerts|canary|mode}
+Inspect behavioral alerts, deploy/remove canary files, or switch between Interactive and Paranoid modes.
+.TP
+.B protection {on|off}
+Enable or disable real-time protection.
+.TP
+.B allowlist \fI<sha256>\fR
+Add a SHA-256 hash to the engine allowlist.
+.TP
+.B logs {verify|ack}
+Verify the hash-chained audit log or acknowledge an integrity alarm.
+.TP
+.B update {import|rollback|create}
+Import or roll back an Ed25519-signed offline signature/YARA bundle.
+.TP
+.B report [\-\-format json|html] [\-o \fIfile\fR]
+Export a JSON or self-contained HTML security report.
+.TP
+.B doctor
+Run PASS/WARN/FAIL diagnostics across kernel, capabilities, vault, and systemd units.
+.TP
+.B version
+Display version information.
+.SH EXIT STATUS
+.B 0
+Clean / success,
+.B 1
+Error,
+.B 2
+Threats detected.

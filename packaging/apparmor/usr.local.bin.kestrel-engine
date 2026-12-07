@@ -1,0 +1,37 @@
+# AppArmor profile for Kestrel Antivirus Engine (complain mode)
+#include <tunables/global>
+
+/usr/local/bin/kestrel-engine flags=(complain) {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+
+  # Capabilities
+  capability dac_read_search,
+  capability sys_admin,
+  capability linux_immutable,
+  capability fowner,
+  capability chown,
+
+  # Binary execution
+  /usr/local/bin/kestrel-engine mr,
+  /usr/local/bin/kestrel-scanworker rix,
+  /usr/local/bin/kestrel-netguard rix,
+  /usr/local/bin/kestrel-procguard rix,
+
+  # File read access for scanning
+  /** r,
+
+  # Specific Write Paths
+  /var/log/kestrel/** rw,
+  /var/lib/kestrel/** rwk,
+  /run/kestrel/** rwk,
+  /tmp/** rw,
+
+  # IPC sockets
+  /run/kestrel/engine.sock rw,
+  /run/kestrel/procguard.sock rw,
+
+  # Procfs access
+  /proc/** r,
+  /sys/** r,
+}

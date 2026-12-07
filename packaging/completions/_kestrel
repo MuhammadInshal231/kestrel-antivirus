@@ -1,0 +1,21 @@
+#compdef kestrel
+
+_kestrel() {
+    local -a commands
+    commands=(
+        'scan:Scan a file or directory'
+        'status:Query daemon status'
+        'quarantine:Manage encrypted quarantine vault'
+        'behavior:Behavior monitoring controls'
+        'protection:Enable or disable real-time protection'
+        'allowlist:Add SHA-256 to allowlist'
+        'logs:Verify or acknowledge audit logs'
+        'update:Import or roll back signed offline updates'
+        'report:Export JSON or HTML report'
+        'doctor:Run system diagnostics'
+        'version:Print version'
+    )
+    _describe 'command' commands
+}
+
+_kestrel "$@"

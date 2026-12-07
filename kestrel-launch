@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Kestrel unified preflight launcher: verifies binaries, rules, Qt6, and daemon before starting GUI."""
+import argparse
+import json
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+ENGINE_DIR = os.path.join(ROOT, "engine")
+REQUIRED_BINS = [
+    "kestrel-engine",
+    "kestrel-scanworker",
+    "kestrel-procguard",
+    "kestrel-netguard",
+    "kestrel-scan",
+    "kestrel-sign",
+    "kestrel-verify-log",
+]
+
+
+def resolve_sock() -> str:
+    if os.environ.get("KESTREL_SOCK"):
+        return os.environ["KESTREL_SOCK"]
+    if os.path.exists("/run/kestrel/engine.sock"):
+        return "/run/kestrel/engine.sock"
+    return "/tmp/kestrel_engine.sock"
+
+
+def ping_engine(sock_path: str) -> bool:
+    if not os.path.exists(sock_path):
+        return False
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(1.0)
+    try:
+        s.connect(sock_path)
+        s.sendall(b'{"jsonrpc":"2.0","method":"ping","id":1}\n')
+        data = s.recv(4096)
+        return b"pong" in data or b"result" in data
+    except OSError:
+        return False
+    finally:
+        s.close()
+
+
+def check_binaries(auto_build: bool = True) -> bool:
+    missing = [b for b in REQUIRED_BINS if not os.path.isfile(os.path.join(ENGINE_DIR, b))]
+    if missing:
+        if not auto_build:
+            print(f"[FAIL] Missing binaries in engine/: {', '.join(missing)}", file=sys.stderr)
+            return False
+        print(f"[*] Building missing engine binaries ({', '.join(missing)})...")
+        jobs = str(os.cpu_count() or 2)
+        res = subprocess.run(["make", f"-j{jobs}"], cwd=ENGINE_DIR)
+        if res.returncode != 0:
+            print("[FAIL] Engine build failed.", file=sys.stderr)
+            return False
+    print("[OK] Engine binaries loaded.")
+    return True
+
+
+def check_rules() -> bool:
+    db = os.path.join(ROOT, "rules", "signatures.db")
+    yara_dir = os.path.join(ROOT, "rules", "yara")
+    if not os.path.isfile(db):
+        print(f"[FAIL] Signature database missing: {db}", file=sys.stderr)
+        return False
+    if not os.path.isdir(yara_dir):
+        print(f"[FAIL] YARA rules directory missing: {yara_dir}", file=sys.stderr)
+        return False
+    yar_files = [f for f in os.listdir(yara_dir) if f.endswith((".yar", ".yara"))]
+    if not yar_files:
+        print(f"[FAIL] No YARA rules found in {yara_dir}", file=sys.stderr)
+        return False
+    print(f"[OK] Rules loaded ({len(yar_files)} YARA rule files + signatures.db).")
+    return True
+
+
+def check_qt() -> bool:
+    sys.path.insert(0, ROOT)
+    try:
+        from gui.qt_compat import QT_BINDING
+        print(f"[OK] GUI toolkit loaded ({QT_BINDING}).")
+        return True
+    except Exception as exc:
+        print(f"[FAIL] Qt6 binding unavailable (install python3-pyqt6 or PySide6): {exc}", file=sys.stderr)
+        return False
+
+
+def ensure_daemon() -> tuple[subprocess.Popen | None, str]:
+    sock_path = resolve_sock()
+    if ping_engine(sock_path):
+        print(f"[OK] Engine daemon already running at {sock_path}.")
+        return None, sock_path
+
+    engine_bin = os.path.join(ENGINE_DIR, "kestrel-engine")
+    log_path = "/tmp/kestrel_engine_launch.log"
+    print(f"[*] Starting kestrel-engine (log: {log_path})...")
+    log_file = open(log_path, "ab")
+    proc = subprocess.Popen(
+        [engine_bin],
+        cwd=ROOT,
+        stdout=log_file,
+        stderr=subprocess.STDOUT,
+        start_new_session=True,
+    )
+
+    deadline = time.monotonic() + 8.0
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            print(f"[FAIL] kestrel-engine exited early (code {proc.returncode}). Check {log_path}", file=sys.stderr)
+            return None, ""
+        sock_path = resolve_sock()
+        if ping_engine(sock_path):
+            print(f"[OK] Engine daemon connected at {sock_path}.")
+            return proc, sock_path
+        time.sleep(0.15)
+
+    print(f"[FAIL] Timed out waiting for kestrel-engine socket. Check {log_path}", file=sys.stderr)
+    proc.terminate()
+    return None, ""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Kestrel preflight launcher")
+    parser.add_argument("--check-only", action="store_true", help="Verify all components and daemon, then exit")
+    parser.add_argument("--keep-daemon", action="store_true", help="Leave started kestrel-engine running after GUI exits")
+    parser.add_argument("--no-build", action="store_true", help="Do not auto-build missing binaries")
+    args = parser.parse_args()
+
+    if not check_binaries(auto_build=not args.no_build):
+        return 1
+    if not check_rules():
+        return 1
+    if not check_qt():
+        return 1
+
+    proc, sock_path = ensure_daemon()
+    if not sock_path:
+        return 1
+
+    if args.check_only:
+        if proc and not args.keep_daemon:
+            proc.terminate()
+            proc.wait(timeout=3)
+        print("[OK] Preflight check complete — all systems ready.")
+        return 0
+
+    env = os.environ.copy()
+    env["KESTREL_SOCK"] = sock_path
+    env.setdefault("QT_NO_XDG_DESKTOP_PORTAL", "1")
+    print("[*] Launching Kestrel GUI...")
+    try:
+        rc = subprocess.call([sys.executable, os.path.join(ROOT, "gui", "main.py")], cwd=ROOT, env=env)
+        return rc
+    finally:
+        if proc and not args.keep_daemon:
+            print("[*] Stopping kestrel-engine...")
+            proc.send_signal(signal.SIGTERM)
+            try:
+                proc.wait(timeout=4)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

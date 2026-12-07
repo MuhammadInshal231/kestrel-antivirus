@@ -1,0 +1,11 @@
+CompileFlags:
+  CompilationDatabase: /home/znshal/Documents/Kestrel/engine
+  Add:
+    - -std=c++17
+    - -I/home/znshal/Documents/Kestrel/engine/include
+    - -I/home/znshal/Documents/Kestrel/engine/include/hardening
+    - -I/home/znshal/Documents/Kestrel/engine/src
+    - -I/home/znshal/Documents/Kestrel/engine
+
+Diagnostics:
+  UnusedIncludes: None

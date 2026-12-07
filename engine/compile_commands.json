@@ -1,0 +1,524 @@
+[
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/ClamAvImporter.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/ClamAvImporter.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/ClamAvImporter.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/YaraEngine.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/YaraEngine.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/YaraEngine.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/kestrel-procguard.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/kestrel-procguard.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/kestrel-procguard.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/PersistenceWatcher.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/PersistenceWatcher.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/PersistenceWatcher.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/ScanEngine.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/ScanEngine.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/ScanEngine.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/kestrel-engine.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/kestrel-engine.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/kestrel-engine.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/kestrel-scanworker.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/kestrel-scanworker.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/kestrel-scanworker.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/RansomwareDetector.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/RansomwareDetector.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/RansomwareDetector.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/SignatureDatabase.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/SignatureDatabase.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/SignatureDatabase.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/QuarantineManager.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/QuarantineManager.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/QuarantineManager.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/Watchers.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/Watchers.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/Watchers.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/main.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/main.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/main.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/HashUtil.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/HashUtil.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/HashUtil.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/FileWalker.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/FileWalker.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/FileWalker.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/FuzzyHash.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/FuzzyHash.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/FuzzyHash.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/kestrel-netguard.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/kestrel-netguard.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/kestrel-netguard.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/HeuristicEngine.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/HeuristicEngine.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/HeuristicEngine.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/TrustCache.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/TrustCache.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/TrustCache.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/ProcMonitor.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/ProcMonitor.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/ProcMonitor.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/PeAnalyzer.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/PeAnalyzer.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/PeAnalyzer.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/IpcServer.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/IpcServer.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/IpcServer.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/ElfAnalyzer.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/ElfAnalyzer.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/ElfAnalyzer.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/hardening/kestrel-verify-log.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/hardening/kestrel-verify-log.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/hardening/kestrel-verify-log.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/hardening/SecurityHardening.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/hardening/SecurityHardening.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/hardening/SecurityHardening.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/src/hardening/kestrel-sign.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/src/hardening/kestrel-sign.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/src/hardening/kestrel-sign.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/fuzz/fuzz_elf.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/fuzz/fuzz_elf.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/fuzz/fuzz_elf.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/fuzz/fuzz_ipc.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/fuzz/fuzz_ipc.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/fuzz/fuzz_ipc.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/engine/fuzz/fuzz_pe.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/engine/fuzz/fuzz_pe.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/engine/fuzz/fuzz_pe.cpp"
+  },
+  {
+    "directory": "/home/znshal/Documents/Kestrel/engine",
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-I/home/znshal/Documents/Kestrel/engine/include",
+      "-I/home/znshal/Documents/Kestrel/engine/include/hardening",
+      "-I/home/znshal/Documents/Kestrel/engine",
+      "-I/home/znshal/Documents/Kestrel",
+      "-I/home/znshal/Documents/Kestrel/engine/src",
+      "-c",
+      "/home/znshal/Documents/Kestrel/tests/cpp/test_main.cpp",
+      "-o",
+      "/home/znshal/Documents/Kestrel/tests/cpp/test_main.o"
+    ],
+    "file": "/home/znshal/Documents/Kestrel/tests/cpp/test_main.cpp"
+  }
+]

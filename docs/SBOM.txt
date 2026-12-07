@@ -1,0 +1,10 @@
+# Kestrel Dependencies (SBOM)
+
+- C++17 Standard Library (`libstdc++` / GCC, GPL-3.0-with-GCC-exception)
+- OpenSSL (`libcrypto`, Apache-2.0) — SHA-256/SHA-512/MD5/SHA-1, Ed25519, AES-256-GCM
+- zlib (`libz`, Zlib License) — ZIP/GZIP/PNG/PDF bounded decompression
+- libyara (`libyara.so.10`, BSD-3-Clause) — YARA rule compilation and `yr_rules_scan_fd`
+- Python 3 (`python3`, PSF-2.0) — CLI wrapper, GUI, tests
+- PyQt6 (`PyQt6`, GPL-3.0) — Desktop GUI (dark theme only)
+- yara-python (`yara-python`, Apache-2.0) — Rule lint & timing tests
+- pytest (`pytest`, MIT) — Automated test suite

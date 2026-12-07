@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Kestrel Antivirus
+Comment=Start Kestrel engine services and launch the Kestrel GUI
+Exec=/home/znshal/Documents/Kestrel/kestrel-launch
+Path=/home/znshal/Documents/Kestrel
+Icon=security-high
+Terminal=false
+Categories=System;Security;
+StartupNotify=true
