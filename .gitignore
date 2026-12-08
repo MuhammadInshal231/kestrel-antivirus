@@ -27,3 +27,5 @@ __pycache__/
 *.log
 report.html
 .cache/
+compile_commands.json
+engine/compile_commands.json
