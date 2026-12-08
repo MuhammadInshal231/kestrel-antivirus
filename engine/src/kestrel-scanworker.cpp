@@ -16,11 +16,18 @@
 // 5. Receives file path or descriptor, parses hostile binary, and emits JSON
 
 void dropPrivilegesAndSandbox() {
-    // 1. Set strict memory limit (256MB max)
+#ifdef KESTREL_TEST_BUILD
+    const char* noRlimit = std::getenv("KESTREL_SANITIZER_NO_RLIMIT_AS");
+    if (!noRlimit || std::string(noRlimit) != "1") {
+#endif
+    // 1. Set strict memory limit (512MB max)
     struct rlimit rl;
-    rl.rlim_cur = 256 * 1024 * 1024;
-    rl.rlim_max = 256 * 1024 * 1024;
+    rl.rlim_cur = 512 * 1024 * 1024;
+    rl.rlim_max = 512 * 1024 * 1024;
     setrlimit(RLIMIT_AS, &rl);
+#ifdef KESTREL_TEST_BUILD
+    }
+#endif
 
     // 2. Set CPU time limit per job (5 seconds)
     struct rlimit cpu_rl;
@@ -112,7 +119,7 @@ int main(int argc, char* argv[]) {
     }
     std::cout << "],\n"
               << "  \"duration_ms\": " << res.scanDurationMs << "\n"
-              << "}\n";
+              << "}\n" << std::flush;
 
     return (res.verdict == kestrel::ThreatVerdict::MALICIOUS) ? 2 : 0;
 }

@@ -40,7 +40,10 @@ void ScanEngine::addExclusion(const std::string& pattern) {
     std::lock_guard<std::mutex> lock(cacheMutex_);
     if (!pattern.empty() && std::find(exclusions_.begin(), exclusions_.end(), pattern) == exclusions_.end()) {
         exclusions_.push_back(pattern);
-        scanCache_.clear();
+        {
+            std::unique_lock<std::shared_mutex> lock(scanCacheMutex_);
+            scanCache_.clear();
+        }
     }
 }
 
@@ -62,7 +65,10 @@ void ScanEngine::setVersions(const std::string& dbVer, const std::string& rulesV
     if (dbVersion_ != dbVer || rulesVersion_ != rulesVer) {
         dbVersion_ = dbVer;
         rulesVersion_ = rulesVer;
-        scanCache_.clear();
+        {
+            std::unique_lock<std::shared_mutex> lock(scanCacheMutex_);
+            scanCache_.clear();
+        }
     }
 }
 
@@ -257,7 +263,7 @@ ScanResult ScanEngine::scanFile(const std::filesystem::path& path) {
         getConfigHash()
     };
     {
-        std::lock_guard<std::mutex> lock(cacheMutex_);
+        std::shared_lock<std::shared_mutex> lock(scanCacheMutex_);
         auto it = scanCache_.find(ckey);
         if (it != scanCache_.end()) {
             cacheHits_++;
@@ -566,7 +572,8 @@ ScanResult ScanEngine::scanFile(const std::filesystem::path& path) {
         }
 
         // System-file lookalike check
-        if (isExecFile && provenance_.isKnownSystemBinaryName(path.filename().string())) {
+        if (prov.classification != ProvenanceClass::UNAVAILABLE &&
+            isExecFile && provenance_.isKnownSystemBinaryName(path.filename().string())) {
             result.score += 50;
             extraReasons.push_back("System binary lookalike outside package path (+50)");
             hasStrongContext = true;
@@ -638,7 +645,7 @@ ScanResult ScanEngine::scanFile(const std::filesystem::path& path) {
     auto end = std::chrono::high_resolution_clock::now();
     result.scanDurationMs = std::chrono::duration<double, std::milli>(end - start).count();
     {
-        std::lock_guard<std::mutex> lock(cacheMutex_);
+        std::unique_lock<std::shared_mutex> lock(scanCacheMutex_);
         if (scanCache_.size() < 50000) {
             scanCache_[ckey] = result;
         }

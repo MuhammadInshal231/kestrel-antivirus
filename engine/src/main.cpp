@@ -448,7 +448,7 @@ int main(int argc, char *argv[]) {
             << "------------------------------------------------------------"
             << Color::RESET << "\n";
   std::cout << Color::BOLD << "Scan Summary:" << Color::RESET << "\n";
-  std::cout << "  Total Files Seen    : " << stats.totalFilesScanned << "\n";
+  std::cout << "  Total Files Scanned : " << stats.totalFilesScanned << "\n";
   std::cout << "  Clean (SCANNED)     : " << Color::GREEN << stats.cleanFiles
             << Color::RESET << "\n";
   std::cout << "  Low Risk            : " << stats.lowRiskFiles << "\n";

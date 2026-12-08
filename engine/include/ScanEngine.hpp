@@ -15,6 +15,7 @@
 #include <functional>
 #include <mutex>
 #include <unordered_map>
+#include <shared_mutex>
 
 namespace kestrel {
 
@@ -95,6 +96,7 @@ private:
     std::vector<std::string> exclusions_{"__pycache__/", "*.pyc"};
     mutable std::mutex cacheMutex_;
     std::unordered_map<ScanCacheKey, ScanResult, ScanCacheKeyHash> scanCache_;
+    mutable std::shared_mutex scanCacheMutex_;
     size_t cacheHits_{0};
     size_t cacheMisses_{0};
 };

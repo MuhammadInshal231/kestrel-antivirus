@@ -261,21 +261,26 @@ class ScanPage(QWidget):
     def _on_finished(self, result, err: str):
         self.progress_bar.setRange(0, 100)
         self._set_scanning_ui(False)
-        if err:
+        if err or result is None:
             self.progress_bar.setValue(0)
-            self.lbl_progress.setText(elide_text(f"Scan error: {err}", 140))
+            msg = err or "Engine returned no scan result"
+            self.lbl_progress.setText(elide_text(f"Scan error: {msg}", 140))
             return
 
         early = isinstance(result, dict) and bool(result.get("finalized_early") or result.get("cancelled"))
-        self.progress_bar.setValue(100)
-
         items = result if isinstance(result, list) else (result.get("results", []) if isinstance(result, dict) else [])
         total_scanned = result.get("total_scanned", len(items)) if isinstance(result, dict) else len(items)
+        if total_scanned == 0 and not items:
+            self.progress_bar.setValue(0)
+            self.lbl_progress.setText("0 files found (nothing scanned).")
+            return
+        self.progress_bar.setValue(100)
         self._scan_duration_sec = float(result.get("scan_time_seconds", 0.0)) if isinstance(result, dict) else 0.0
         # Prioritize threats first, then cap displayed clean items to keep Qt table responsive
         threats = [it for it in items if verdict_to_chess(it.get("verdict", "Safe")) != "Safe"]
         cleans = [it for it in items if verdict_to_chess(it.get("verdict", "Safe")) == "Safe"]
-        display_items = threats + cleans
+        display_items = threats + cleans[:500]
+        self._all_results = items
         self._results = display_items
         self._render_results()
 
@@ -354,8 +359,8 @@ class ScanPage(QWidget):
             target = self.path_input.text().strip() or "scan"
             json_path, summary_path = write_scan_export(
                 target,
-                self._results,
-                total_scanned=len(self._results),
+                getattr(self, "_all_results", self._results),
+                total_scanned=len(getattr(self, "_all_results", self._results)),
                 duration_sec=self._scan_duration_sec,
             )
             self.lbl_progress.setText(f"Exported: {json_path} & {summary_path}")

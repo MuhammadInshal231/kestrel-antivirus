@@ -147,11 +147,31 @@ class DashboardPage(QWidget):
 
         root.addLayout(grid)
 
-        # Live Telemetry Graph Card
+        # 2x2 Telemetry Graphs Grid
+        graphs_grid = QGridLayout()
+        graphs_grid.setSpacing(12)
+
         graph_card = CardWidget("Live Endpoint Activity")
         self.graph = TelemetryGraphWidget()
         graph_card.card_layout.addWidget(self.graph)
-        root.addWidget(graph_card)
+        graphs_grid.addWidget(graph_card, 0, 0)
+
+        health_card = CardWidget("Engine Health")
+        self.health_graph = TelemetryGraphWidget()
+        health_card.card_layout.addWidget(self.health_graph)
+        graphs_grid.addWidget(health_card, 0, 1)
+
+        watcher_card = CardWidget("Real-Time Watcher")
+        self.watcher_graph = TelemetryGraphWidget()
+        watcher_card.card_layout.addWidget(self.watcher_graph)
+        graphs_grid.addWidget(watcher_card, 1, 0)
+
+        posture_card = CardWidget("Threat Posture")
+        self.posture_graph = TelemetryGraphWidget()
+        posture_card.card_layout.addWidget(self.posture_graph)
+        graphs_grid.addWidget(posture_card, 1, 1)
+
+        root.addLayout(graphs_grid)
         root.addStretch()
 
     def _on_toggle(self):
@@ -200,6 +220,13 @@ class DashboardPage(QWidget):
         )
 
         self.graph.push_sample(scanned_total, alerts)
+        rss_mb = int(status.get("memory_rss_bytes", 0)) // (1024 * 1024)
+        q_depth = int(status.get("queue_depth", 0))
+        drops = int(status.get("dropped_event_count", 0))
+        watched = int(status.get("watched_directories", 0))
+        self.health_graph.push_sample(rss_mb, q_depth)
+        self.watcher_graph.push_sample(watched, drops)
+        self.posture_graph.push_sample(scanned_total, alerts + frozen)
 
         alarm = status.get("log_integrity_state", "OK") == "ALARM"
         cb_tripped = bool(status.get("circuit_breaker_tripped", False))

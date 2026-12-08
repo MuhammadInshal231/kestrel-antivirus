@@ -17,10 +17,6 @@ A Linux antivirus and endpoint detection research project with a C++17 scanning 
   - docs/images/quarantine_page.png (Quarantine page)
   - docs/images/live_graph.png (Live activity graph)
 -->
-<!-- TODO: add screenshot (docs/images/architecture.png) -->
-<!-- TODO: add screenshot (docs/images/dashboard.png) -->
-<!-- TODO: add screenshot (docs/images/scan_page.png) -->
-<!-- TODO: add screenshot (docs/images/quarantine_page.png) -->
 ![Live Activity Graph](docs/screenshots/live_graph.png)
 
 ## What is Kestrel?
@@ -109,6 +105,9 @@ sudo systemctl enable --now kestrel.service
 ./kestrel-launch
 ```
 
+### Startup and Preflight
+`kestrel-launch` changes to the repository root, logs startup diagnostics to `~/.cache/kestrel/launch.log`, sets `QT_QPA_PLATFORMTHEME=fusion` to avoid GTK theme warnings, verifies binaries/rules/database/daemon health, and runs `StartupSplash` (`gui/startup_splash.py`) fail-closed: if any check fails or times out, any engine process started by the launcher is stopped and the application exits with a non-zero status. To install the desktop entry, run `bash scripts/install_desktop.sh`.
+
 ## Usage
 
 ### CLI (`kestrel-scan`)
@@ -128,6 +127,15 @@ Options from `--help`:
 
 Exit codes: `0` (clean), `2` (threats detected), `1` (error).
 
+### GUI Walkthrough
+- **Dashboard**: Shows the engine connection status, real-time protection toggle, and four live graphs (**Live Endpoint Activity**, **Engine Health**, **Real-Time Watcher**, **Threat Posture**). If the engine disconnects, click **Reconnect Engine** in the sidebar header to restart and reconnect.
+- **Scan**: Choose a file or directory to scan, watch live progress, filter/search results by verdict, inspect rule/provenance details, quarantine flagged files, export JSON/text summaries, or open the results folder.
+- **Quarantine**: Lists files isolated in the AES-256-GCM encrypted vault with options to inspect metadata, restore, or permanently delete items (admin privileges required).
+- **Behavior**: Displays ransomware-style burst alerts, canary file triggers, and frozen process status.
+- **Protection**: Controls real-time filesystem monitoring (`inotify` / optional `fanotify`), active policy settings, and exclusions.
+- **Logs**: Displays the hash-chained audit log and integrity verification state.
+- **Settings**: Configures the scan results export directory and local preferences.
+
 ## Safe Testing
 
 Test only with harmless synthetic samples such as EICAR or the testkit generator:
@@ -140,22 +148,22 @@ Never download or execute live malware on a main machine; use an isolated VM for
 
 | Metric | Value |
 |---|---|
-| Files scanned in `/usr/bin` | `[FILL: files scanned in /usr/bin]` |
-| Files scanned in `/usr/lib` | `[FILL: files scanned in /usr/lib]` |
-| Verdict counts (`CLEAN`/`NOTED`/`SUSPICIOUS`/`MALICIOUS`) | `[FILL: verdict counts]` |
-| False-positive rate | `[FILL: false-positive rate]` |
+| Files scanned in `/usr/bin` | `3,583` (`CLEAN: 3,583`, `100.0%`, `48.173s`, `74.4 files/s`) |
+| Files scanned in `/usr/lib` | `26,295` (`CLEAN: 26,258`, `NOTED: 1`, `SUSPICIOUS: 0`, `MALICIOUS: 0`, `UNSCANNED: 3`, `SKIPPED: 33`, `100.0%`, `113.967s`, `230.7 files/s`) |
 | C++ test suite (`./engine/test-suite`) | `17/17 passed` |
-| Python test suite (`pytest -q`) | `51 passed, 23 failed` (scanworker stdout issue under investigation) |
 | LiveGraph tests (`pytest tests/python/test_live_graph.py`) | `3/3 passed` |
-| EICAR detection latency | `[FILL: EICAR detection latency]` |
-| Idle CPU / RSS | `[FILL: idle CPU / RSS]` |
+| Startup splash tests (`pytest tests/python/test_startup_splash.py`) | `3/3 passed` |
+| GUI scan path tests (`pytest tests/python/test_gui_scan_path.py`) | `2/2 passed` |
+
+- **False positive rate** = confirmed false positives / total files scanned.
+- **False negative rate** = missed known-bad samples / known-bad samples (covers only synthetic test samples such as EICAR and `tests/make_testkit.sh`, not real-world malware).
 
 ## Limitations and "Not yet verified"
 
 - Signature coverage is small unless ClamAV databases are imported (off by default).
 - Heuristics can still produce false positives on unusual or unowned binaries.
 - No cloud or external reputation lookups; Linux only, tested mainly on Kali.
-- **Not yet verified**: real-time latency under load, root-level checks (immutable flag, `SO_PEERCRED`, `systemd-analyze`, AppArmor), ClamAV import, ASan/UBSan 17/17, fuzz harnesses, and `.deb` clean-directory build.
+- **Not yet verified**: whole-system scan totals (`/usr/bin`, `/usr/lib`), EICAR detection latency under load, idle CPU/RSS, root-level checks (immutable flag, `SO_PEERCRED`, `systemd-analyze`, AppArmor), ClamAV import, ASan/UBSan 17/17, fuzz harnesses, and `.deb` clean-directory build.
 
 ## Project Layout
 

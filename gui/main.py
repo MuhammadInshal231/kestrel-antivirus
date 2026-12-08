@@ -105,6 +105,14 @@ class KestrelMainWindow(QMainWindow):
         self.lbl_role.setStyleSheet("color: #8B949E; font-size: 11px;")
         hdr_l.addWidget(lbl_title)
         hdr_l.addWidget(self.lbl_role)
+        self.btn_reconnect = QPushButton("Reconnect Engine")
+        self.btn_reconnect.setStyleSheet(
+            "QPushButton { background-color: #1F2937; color: #E5E7EB; border: 1px solid #374151; "
+            "border-radius: 4px; padding: 3px 8px; font-size: 11px; }"
+            "QPushButton:hover { background-color: #374151; border-color: #58A6FF; }"
+        )
+        self.btn_reconnect.clicked.connect(self._reconnect_engine)
+        hdr_l.addWidget(self.btn_reconnect)
         hdr_outer.addLayout(hdr_l)
         sb_layout.addWidget(hdr)
 
@@ -207,6 +215,35 @@ class KestrelMainWindow(QMainWindow):
         if self._poll_thread is t:
             self._poll_thread = None
         t.deleteLater()
+
+    def _reconnect_engine(self):
+        import subprocess
+        import time
+        self.lbl_role.setText("Status: Reconnecting...")
+        try:
+            if self.client.call("ping") == "pong":
+                self.poll_status()
+                return
+        except Exception:
+            pass
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        engine_bin = os.path.join(root, "engine", "kestrel-engine")
+        if os.path.isfile(engine_bin):
+            subprocess.Popen(
+                [engine_bin],
+                cwd=root,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            for _ in range(20):
+                time.sleep(0.15)
+                try:
+                    if self.client.call("ping") == "pong":
+                        break
+                except Exception:
+                    pass
+        self.poll_status()
 
     def _on_status(self, status: dict, err: str):
         if err:

@@ -125,6 +125,13 @@ def ensure_daemon() -> tuple[subprocess.Popen | None, str]:
 
 
 def main() -> int:
+    os.chdir(ROOT)
+    cache_dir = os.path.join(os.path.expanduser("~"), ".cache", "kestrel")
+    os.makedirs(cache_dir, exist_ok=True)
+    launch_log = os.path.join(cache_dir, "launch.log")
+    with open(launch_log, "a", encoding="utf-8") as lf:
+        lf.write(f"\n=== Kestrel launch {time.strftime('%Y-%m-%d %H:%M:%S')} (ROOT={ROOT}) ===\n")
+
     parser = argparse.ArgumentParser(description="Kestrel preflight launcher")
     parser.add_argument("--check-only", action="store_true", help="Verify all components and daemon, then exit")
     parser.add_argument("--keep-daemon", action="store_true", help="Leave started kestrel-engine running after GUI exits")
@@ -152,6 +159,7 @@ def main() -> int:
     env = os.environ.copy()
     env["KESTREL_SOCK"] = sock_path
     env.setdefault("QT_NO_XDG_DESKTOP_PORTAL", "1")
+    env.pop("QT_QPA_PLATFORMTHEME", None)
     print("[*] Launching Kestrel GUI...")
     try:
         rc = subprocess.call([sys.executable, os.path.join(ROOT, "gui", "main.py")], cwd=ROOT, env=env)

@@ -151,7 +151,7 @@ class KestrelIpcClient:
                         if isinstance(res, str):
                             return {"summary": res, "results": streamed_items}
                         return res
-            return None
+            raise EngineOfflineError("Engine disconnected before completing scan")
         finally:
             s.close()
 
